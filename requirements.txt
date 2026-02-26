@@ -1,0 +1,4 @@
+pandas
+biocypher
+neo4j>=5.5
+python-dotenv

@@ -1,0 +1,74 @@
+services:
+
+  # ── Local Neo4j Graph Database ──
+  neo4j:
+    image: neo4j:5-community
+    container_name: drug-disease-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/password # Neo4j 5+ disallows 'neo4j' as password
+      NEO4J_PLUGINS: '[]'
+    ports:
+      - "7474:7474" # Neo4j Browser
+      - "7687:7687" # Bolt protocol
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1" ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # ── One-shot data ingestion (runs adapter.py then exits) ──
+  import:
+    build:
+      context: .
+      dockerfile: Dockerfile.import
+    container_name: drug-disease-import
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: password
+      NEO4J_DATABASE: neo4j
+    networks:
+      - app-network
+    depends_on:
+      neo4j:
+        condition: service_healthy
+
+  # ── BioChatter Light (Streamlit chat UI) ──
+  app:
+    image: biocypher/biochatter-light:0.8.4
+    container_name: drug-disease-chat
+    ports:
+      - "8501:8501"
+    environment:
+      - DOCKER_COMPOSE=true
+      # ── Ollama (runs on the host machine) ──
+      - OLLAMA_MODEL=llama3.1
+      - OLLAMA_URL=http://host.docker.internal:11434
+      # ── Neo4j connection ──
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=neo4j
+      - NEO4J_PASSWORD=password
+      - NEO4J_DBNAME=neo4j
+      # ── Only show the Knowledge Graph tab ──
+      - CHAT_TAB=false
+      - PROMPT_ENGINEERING_TAB=false
+      - RAG_TAB=false
+      - CORRECTING_AGENT_TAB=false
+      - KNOWLEDGE_GRAPH_TAB=true
+    networks:
+      - app-network
+    depends_on:
+      import:
+        condition: service_completed_successfully
+
+volumes:
+  neo4j_data:
+
+
+networks:
+  app-network:
+    driver: bridge

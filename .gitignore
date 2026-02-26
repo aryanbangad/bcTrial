@@ -1,0 +1,26 @@
+# Environment / secrets
+.env
+Neo4j Aura*.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# BioCypher output (legacy)
+biocypher-out/
+biocypher-log/
+
+# Docker
+neo4j_data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+drug_name,disease_name,mechanism
+Aspirin,Heart Disease,Inhibits cyclooxygenase enzymes (COX-1 and COX-2) to reduce prostaglandin synthesis and platelet aggregation
+Ozempic,Type 2 Diabetes,Acts as a GLP-1 receptor agonist to stimulate insulin secretion and suppress glucagon release
+Metformin,Type 2 Diabetes,Decreases hepatic glucose production and increases insulin sensitivity in peripheral tissues
+Keytruda,Melanoma,Blocks the PD-1 receptor on T-cells to restore anti-tumor immune response
+Lisinopril,Hypertension,Inhibits angiotensin-converting enzyme (ACE) to reduce vasoconstriction and lower blood pressure
